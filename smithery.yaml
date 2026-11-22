@@ -1,0 +1,20 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - edinetRapidApiKey
+    properties:
+      edinetRapidApiKey:
+        type: string
+        title: KabuMetrics RapidAPI Key
+        description: Your X-RapidAPI-Key for KabuMetrics Japan Stock Financials & Filings API (Free $0/mo tier available on RapidAPI).
+  commandFunction: |-
+    (config) => ({
+      command: 'uv',
+      args: ['run', '--with', 'mcp', '--with', 'httpx', 'edinet_mcp.py'],
+      env: {
+        EDINET_RAPIDAPI_KEY: config.edinetRapidApiKey
+      }
+    })

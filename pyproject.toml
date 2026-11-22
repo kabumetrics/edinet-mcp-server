@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kabumetrics-edinet-mcp"
+version = "1.0.1"
+description = "Official Model Context Protocol (MCP) server for KabuMetrics Japan Stock Financials & FSA EDINET Filings API"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    {name = "KabuMetrics"}
+]
+keywords = [
+    "mcp",
+    "japan-stocks",
+    "edinet",
+    "japanese-equities",
+    "financial-data",
+    "shareholders",
+    "activist-investing",
+    "esg",
+    "tokyo-stock-exchange",
+]
+dependencies = [
+    "mcp>=1.2.0,<2.0.0",
+    "httpx>=0.27.0",
+]
+
+[project.urls]
+Homepage = "https://kabumetrics.com"
+Repository = "https://github.com/kabumetrics/edinet-mcp-server"
+Documentation = "https://kabumetrics.com/playground"
+"API Keys (Free Tier)" = "https://rapidapi.com/kabumetric-labs-kabumetric-labs-default/api/kabumetrics-japan-stock-financials-filings/pricing"
+
+[project.scripts]
+kabumetrics-edinet-mcp = "edinet_mcp:main"
+
+[tool.setuptools]
+py-modules = ["edinet_mcp"]

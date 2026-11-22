@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kabumetrics/edinet-mcp-server",
+  "title": "KabuMetrics Japan EDINET",
+  "description": "Japan stock financials, Top-10 shareholders, 5% Rule activists & FSA EDINET annual reports.",
+  "version": "1.0.1",
+  "repository": {
+    "url": "https://github.com/kabumetrics/edinet-mcp-server",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "kabumetrics-edinet-mcp",
+      "version": "1.0.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "EDINET_RAPIDAPI_KEY",
+          "description": "Your X-RapidAPI-Key for KabuMetrics Japan Stock Financials & Filings API (Free $0/mo tier available on RapidAPI).",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
