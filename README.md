@@ -2,7 +2,7 @@
 
 # KabuMetrics Japan EDINET MCP Server
 
-[日本語ドキュメント (Japanese README)](./README_ja.md) | [Website](https://kabumetrics.com) | [Interactive API Playground](https://kabumetrics.com/playground) | [Live Research Reports](https://kabumetrics.com/reports/)
+[日本語ドキュメント (Japanese README)](https://github.com/kabumetrics/edinet-mcp-server/blob/main/README_ja.md) | [Website](https://kabumetrics.com) | [Interactive API Playground](https://kabumetrics.com/playground) | [Live Research Reports](https://kabumetrics.com/reports/)
 
 An official **Model Context Protocol (MCP)** server connecting **Claude Desktop, Cursor, Windsurf, Antigravity**, and any MCP-compatible AI agent to **official Japan FSA EDINET statutory filings** across 4,000+ Tokyo Stock Exchange listed companies.
 
@@ -98,4 +98,4 @@ Data is automatically parsed from public Japan FSA EDINET statutory filings for 
 
 ## License
 
-MIT License — see [LICENSE](./LICENSE).
+MIT License — see [LICENSE](https://github.com/kabumetrics/edinet-mcp-server/blob/main/LICENSE).
