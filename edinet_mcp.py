@@ -303,6 +303,129 @@ async def search_reports(
     return json.dumps(data, ensure_ascii=False)
 
 
+@mcp.tool()
+async def search_cross_shareholdings(
+    held_ticker: Optional[str] = None,
+    q: Optional[str] = None,
+    holder_ticker: Optional[str] = None,
+    industry: Optional[str] = None,
+    holding_type: Optional[str] = None,
+    mutual_only: bool = False,
+    reduced_only: bool = False,
+    min_book_value_m: Optional[float] = None,
+    sort_by: str = "book_value",
+    order: str = "desc",
+    limit: int = 20,
+) -> str:
+    """
+    Search & reverse-lookup strategic cross-shareholdings (政策保有株式: 特定投資株式・みなし保有株式) across 363,000+ positions (2019-2026).
+    Use held_ticker (e.g. '7974', '7203') to find every listed company holding that stock, or reduced_only=True to screen YoY sell-downs.
+    """
+    data = await _call_api(
+        "/api/v1/cross-shareholdings",
+        {
+            "held_ticker": held_ticker,
+            "q": q,
+            "holder_ticker": holder_ticker,
+            "industry": industry,
+            "holding_type": holding_type,
+            "mutual_only": mutual_only,
+            "reduced_only": reduced_only,
+            "min_book_value_m": min_book_value_m,
+            "sort_by": sort_by,
+            "order": order,
+            "limit": min(max(limit, 1), 100),
+        },
+    )
+    return json.dumps(data, ensure_ascii=False)
+
+
+@mcp.tool()
+async def get_cross_shareholdings(
+    ticker: str,
+    holding_type: Optional[str] = None,
+    mutual_only: bool = False,
+    reduced_only: bool = False,
+    limit: int = 50,
+) -> str:
+    """
+    Get a Japanese listed company's strategic cross-shareholding portfolio (政策保有株式一覧), YoY share reductions,
+    mutual cross-holding flags, and cross-shareholding book value as % of latest net assets (対純資産比率).
+    """
+    data = await _call_api(
+        f"/api/v1/cross-shareholdings/{ticker}",
+        {
+            "holding_type": holding_type,
+            "mutual_only": mutual_only,
+            "reduced_only": reduced_only,
+            "limit": min(max(limit, 1), 200),
+        },
+    )
+    return json.dumps(data, ensure_ascii=False)
+
+
+@mcp.tool()
+async def search_extraordinary_reports(
+    ticker: Optional[str] = None,
+    category: Optional[str] = None,
+    q: Optional[str] = None,
+    since_date: Optional[str] = None,
+    include_body: bool = False,
+    limit: int = 20,
+) -> str:
+    """
+    Search EDINET Extraordinary Reports (臨時報告書 / docTypeCode=180) auto-classified by statutory event category:
+    'agm_resolution', 'representative_change' (CEO changes), 'significant_event', 'ma_subsidiary', 'stock_options', 'major_shareholder_change', 'auditor_change', 'overseas_offering'.
+    """
+    data = await _call_api(
+        "/api/v1/extraordinary-reports",
+        {
+            "ticker": ticker,
+            "category": category,
+            "q": q,
+            "since_date": since_date,
+            "include_body": include_body,
+            "limit": min(max(limit, 1), 100),
+        },
+    )
+    return json.dumps(data, ensure_ascii=False)
+
+
+@mcp.tool()
+async def search_agm_votes(
+    ticker: Optional[str] = None,
+    q: Optional[str] = None,
+    max_approval_ratio: Optional[float] = None,
+    min_approval_ratio: Optional[float] = None,
+    result: Optional[str] = None,
+    shareholder_proposals_only: bool = False,
+    since_date: Optional[str] = None,
+    sort_by: str = "approval_ratio",
+    order: str = "asc",
+    limit: int = 20,
+) -> str:
+    """
+    Screen 30,000+ structured AGM voting results (株主総会 議決権行使結果) across 3,958 Japanese listed companies.
+    Find controversial director reappointments (e.g. result='approved', max_approval_ratio=75.0) or high-support shareholder proposals (shareholder_proposals_only=True, order='desc').
+    """
+    data = await _call_api(
+        "/api/v1/agm-votes",
+        {
+            "ticker": ticker,
+            "q": q,
+            "max_approval_ratio": max_approval_ratio,
+            "min_approval_ratio": min_approval_ratio,
+            "result": result,
+            "shareholder_proposals_only": shareholder_proposals_only,
+            "since_date": since_date,
+            "sort_by": sort_by,
+            "order": order,
+            "limit": min(max(limit, 1), 100),
+        },
+    )
+    return json.dumps(data, ensure_ascii=False)
+
+
 def main() -> None:
     mcp.run()
 

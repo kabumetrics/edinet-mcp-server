@@ -10,7 +10,7 @@ Query 10-year standardized financials, Top-10 major shareholders (reverse lookup
 
 ---
 
-## Features (14 Tools)
+## Features (18 Tools)
 
 | Category | Tools | What You Can Ask Your AI |
 | :--- | :--- | :--- |
@@ -18,6 +18,8 @@ Query 10-year standardized financials, Top-10 major shareholders (reverse lookup
 | **10-Year Financials** | `get_financials`, `screen_financials` | Retrieve standardized Revenue, Operating Income, Net Income, ROE, ROA, Cash Flows, Capex, R&D, EPS, DPS, DOE, or screen by ROE/revenue/industry. |
 | **Major Shareholders (Top 10)** | `get_major_shareholders`, `screen_shareholders` | Reverse-lookup all Japanese stocks where Berkshire Hathaway (National Indemnity), Hikari Tsushin, or Nippon Life appear in the Top 10 shareholders. |
 | **5% Rule / Activists** | `get_large_shareholdings`, `get_recent_large_shareholdings` | Track activist & institutional 5% Rule filings and stake changes (3D Investment, Oasis, BlackRock, Effissimo, etc.). |
+| **Cross-Shareholdings (8Y)** | `get_cross_shareholdings`, `search_cross_shareholdings` | Reverse-lookup strategic cross-shareholdings (特定投資株式), net-asset ratios (ISS 20% rule), mutual holdings, and YoY sell-downs across 363,000+ positions. |
+| **AGM Votes & Events (180)** | `search_agm_votes`, `search_extraordinary_reports` | Screen 30,000+ AGM voting approval ratios, high-support shareholder proposals, CEO changes, and M&A filings. |
 | **Human Capital & ESG** | `get_esg_metrics`, `screen_esg` | Compare statutory average annual salary, female director ratio, male childcare leave uptake, and gender wage parity. |
 | **Annual Report Full Text** | `get_report_section`, `get_report_full_text`, `search_reports` | Read clean Markdown sections (`risks`, `strategy`, `mda`, `governance`, `remuneration`, `sustainability`, `rd_activities`) or full-text search across 10 years of filings. |
 

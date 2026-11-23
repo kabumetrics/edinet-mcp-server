@@ -6,12 +6,14 @@
 
 ---
 
-## 搭載ツール一覧（全14ツール）
+## 搭載ツール一覧（全18ツール）
 
 - **企業・業種**：`list_industries` / `search_companies` / `get_company_profile`
 - **10年財務・スクリーニング**：`get_financials` / `screen_financials`（売上・営業利益・純利益・ROE・自己資本比率・CF・R&D・DOE 等）
 - **大株主（上位10名）＆逆引き**：`get_major_shareholders` / `screen_shareholders`（光通信・バークシャー系・日本生命などの保有銘柄を逆引き）
 - **5%ルール（大量保有報告書・変更報告書）**：`get_large_shareholdings` / `get_recent_large_shareholdings`
+- **政策保有株式（特定投資株式・8年分）**：`get_cross_shareholdings` / `search_cross_shareholdings`（対純資産比率・持ち合い有無・前年比売却・銘柄逆引き）
+- **株主総会 議決権賛成率＆臨時報告書**：`search_agm_votes` / `search_extraordinary_reports`（賛成率ワースト・株主提案・社長交代・M&A 等）
 - **人的資本・ESG**：`get_esg_metrics` / `screen_esg`（平均年収・女性役員比率・男性育休取得率・男女賃金差異）
 - **有価証券報告書 本文・全文検索**：`get_report_section` / `get_report_full_text` / `search_reports`（事業等のリスク・経営戦略・MD&A・ガバナンス・役員報酬・研究開発活動）
 

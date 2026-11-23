@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kabumetrics-edinet-mcp"
-version = "1.0.2"
+version = "1.1.0"
 description = "Official Model Context Protocol (MCP) server for KabuMetrics Japan Stock Financials & FSA EDINET Filings API"
 readme = "README.md"
 license = "MIT"
