@@ -2,24 +2,25 @@
 
 # KabuMetrics Japan EDINET MCP Server
 
-[日本語ドキュメント (Japanese README)](https://github.com/kabumetrics/edinet-mcp-server/blob/main/README_ja.md) | [Website](https://kabumetrics.com) | [Interactive API Playground](https://kabumetrics.com/playground) | [Live Research Reports](https://kabumetrics.com/reports/)
+[日本語ドキュメント (Japanese README)](https://github.com/kabumetrics/edinet-mcp-server/blob/main/README_ja.md) | [MCP Setup Guide](https://kabumetrics.com/reports/mcp-guide) | [Interactive API Playground](https://kabumetrics.com/playground) | [Live Research Reports](https://kabumetrics.com/reports/)
 
 An official **Model Context Protocol (MCP)** server connecting **Claude Desktop, Cursor, Windsurf, Antigravity**, and any MCP-compatible AI agent to **official Japan FSA EDINET statutory filings** across 4,000+ Tokyo Stock Exchange listed companies.
 
-Query 10-year standardized financials, Top-10 major shareholders (reverse lookup), 5% Rule activist & institutional filings, statutory Human Capital / ESG metrics, and full-text Japanese Annual Securities Reports (*Yukashoken Hokokusho* / 有価証券報告書) directly from your AI assistant.
+Query 10-year standardized financials, 10-year business segments, Top-10 major shareholders (reverse lookup), 5% Rule activist & institutional filings, 8-year cross-shareholdings, 3-year AGM voting results, statutory Human Capital / ESG metrics, and full-text Japanese Annual Securities Reports (*Yukashoken Hokokusho* / 有価証券報告書) directly from your AI assistant.
 
 ---
 
-## Features (18 Tools)
+## Features (20 Tools)
 
 | Category | Tools | What You Can Ask Your AI |
 | :--- | :--- | :--- |
 | **Companies & Sectors** | `list_industries`, `search_companies`, `get_company_profile` | Look up any TSE ticker (`7203`, `6758`, `285A`), English/Japanese company name, or TSE 33-sector industry. |
 | **10-Year Financials** | `get_financials`, `screen_financials` | Retrieve standardized Revenue, Operating Income, Net Income, ROE, ROA, Cash Flows, Capex, R&D, EPS, DPS, DOE, or screen by ROE/revenue/industry. |
+| **Business Segments (10Y)** | `get_company_segments`, `search_segments` | Analyze 10-year reportable business segment revenue, profit, margin, YoY growth, and revenue share (%) across 92,000+ rows, or screen high-margin themes (e.g. semiconductors, AI, finance). |
 | **Major Shareholders (Top 10)** | `get_major_shareholders`, `screen_shareholders` | Reverse-lookup all Japanese stocks where Berkshire Hathaway (National Indemnity), Hikari Tsushin, or Nippon Life appear in the Top 10 shareholders. |
 | **5% Rule / Activists** | `get_large_shareholdings`, `get_recent_large_shareholdings` | Track activist & institutional 5% Rule filings and stake changes (3D Investment, Oasis, BlackRock, Effissimo, etc.). |
 | **Cross-Shareholdings (8Y)** | `get_cross_shareholdings`, `search_cross_shareholdings` | Reverse-lookup strategic cross-shareholdings (特定投資株式), net-asset ratios (ISS 20% rule), mutual holdings, and YoY sell-downs across 363,000+ positions. |
-| **AGM Votes & Events (180)** | `search_agm_votes`, `search_extraordinary_reports` | Screen 30,000+ AGM voting approval ratios, high-support shareholder proposals, CEO changes, and M&A filings. |
+| **AGM Votes & Events (180)** | `search_agm_votes`, `search_extraordinary_reports` | Screen 91,000+ AGM voting approval ratios, high-support shareholder proposals, CEO changes, and M&A filings. |
 | **Human Capital & ESG** | `get_esg_metrics`, `screen_esg` | Compare statutory average annual salary, female director ratio, male childcare leave uptake, and gender wage parity. |
 | **Annual Report Full Text** | `get_report_section`, `get_report_full_text`, `search_reports` | Read clean Markdown sections (`risks`, `strategy`, `mda`, `governance`, `remuneration`, `sustainability`, `rd_activities`) or full-text search across 10 years of filings. |
 

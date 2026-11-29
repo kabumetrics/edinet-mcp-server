@@ -1,15 +1,16 @@
 # KabuMetrics 日本株 EDINET MCP サーバー
 
-[English README](./README.md) | [公式サイト](https://kabumetrics.com/index_ja) | [API Playground](https://kabumetrics.com/playground_ja) | [EDINET調査レポート](https://kabumetrics.com/reports/ja/)
+[English README](./README.md) | [MCP導入ガイド](https://kabumetrics.com/reports/ja/mcp-guide) | [API Playground](https://kabumetrics.com/playground_ja) | [EDINET調査レポート](https://kabumetrics.com/reports/ja/)
 
-**Claude Desktop / Cursor / Windsurf / Antigravity** などの MCP 対応 AI アシスタントから、**金融庁 EDINET の一次情報（東証上場4,000社超の財務・大株主・大量保有報告・有価証券報告書本文・人的資本データ）** を直接検索・分析できる公式 MCP サーバーです。
+**Claude Desktop / Cursor / Windsurf / Antigravity** などの MCP 対応 AI アシスタントから、**金融庁 EDINET の一次情報（東証上場4,000社超の10年財務・10年セグメント別業績・大株主・大量保有報告・政策保有株・株主総会賛成率・有報本文・人的資本データ）** を直接検索・分析できる公式 MCP サーバーです。
 
 ---
 
-## 搭載ツール一覧（全18ツール）
+## 搭載ツール一覧（全20ツール）
 
 - **企業・業種**：`list_industries` / `search_companies` / `get_company_profile`
 - **10年財務・スクリーニング**：`get_financials` / `screen_financials`（売上・営業利益・純利益・ROE・自己資本比率・CF・R&D・DOE 等）
+- **セグメント別業績（10年・9.2万行）**：`get_company_segments` / `search_segments`（事業別の売上・利益・利益率・構成比・前期比、高収益テーマ事業の横断スクリーニング）
 - **大株主（上位10名）＆逆引き**：`get_major_shareholders` / `screen_shareholders`（光通信・バークシャー系・日本生命などの保有銘柄を逆引き）
 - **5%ルール（大量保有報告書・変更報告書）**：`get_large_shareholdings` / `get_recent_large_shareholdings`
 - **政策保有株式（特定投資株式・8年分）**：`get_cross_shareholdings` / `search_cross_shareholdings`（対純資産比率・持ち合い有無・前年比売却・銘柄逆引き）
