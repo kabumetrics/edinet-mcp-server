@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.kabumetrics/edinet-mcp-server",
   "title": "KabuMetrics Japan EDINET",
-  "description": "Japan stock 10Y financials, business segments, cross-shareholdings, AGM votes, 5% activists & FSA EDINET annual reports.",
+  "description": "Japan stocks: 10Y financials, segments, cross-shareholdings, AGM votes, activists & EDINET data.",
   "version": "1.2.0",
   "repository": {
     "url": "https://github.com/kabumetrics/edinet-mcp-server",
