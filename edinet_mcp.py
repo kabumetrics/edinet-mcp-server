@@ -897,6 +897,172 @@ async def search_agm_votes(
     return json.dumps(data, ensure_ascii=False)
 
 
+@_tool()
+async def search_tender_offers(
+    year: Annotated[
+        Optional[int],
+        Field(ge=2021, le=2030, description="Optional TOB filing calendar year (e.g. 2026, 2025)."),
+    ] = None,
+    since_date: Annotated[
+        Optional[str],
+        Field(description="Optional start date filter YYYY-MM-DD for TOB filing date."),
+    ] = None,
+    industry: Annotated[
+        Optional[str],
+        Field(description="Optional target company TSE 33-sector industry in English or Japanese."),
+    ] = None,
+    deal_type: Annotated[
+        Optional[Literal["mbo", "full_subsidiary", "going_private", "partial_acquisition", "self_tob", "other"]],
+        Field(description="Deal classification: 'mbo', 'full_subsidiary', 'going_private', 'partial_acquisition', 'self_tob', or 'other'."),
+    ] = None,
+    result_status: Annotated[
+        Optional[Literal["succeeded", "failed", "ongoing", "unknown"]],
+        Field(description="TOB outcome status: 'succeeded', 'failed', 'ongoing', or 'unknown'."),
+    ] = None,
+    target_opinion: Annotated[
+        Optional[Literal["support_recommend", "support_neutral", "neutral", "oppose"]],
+        Field(description="Target board opinion from 290 filing: 'support_recommend', 'support_neutral', 'neutral', or 'oppose'."),
+    ] = None,
+    exclude_self_tob: Annotated[
+        bool,
+        Field(description="If true, exclude self-tender offers (自己株式の公開買付け)."),
+    ] = False,
+    min_amendments: Annotated[
+        Optional[int],
+        Field(ge=0, description="Minimum number of 250 amendment filings (price hikes or period extensions)."),
+    ] = None,
+    q: Annotated[
+        Optional[str],
+        Field(description="Search keyword matching target name, acquirer name, or 4-character ticker."),
+    ] = None,
+    sort_by: Annotated[
+        Literal["filed_date", "offer_price_jpy", "amendment_count", "post_ownership_pct"],
+        Field(description="Sort field: 'filed_date' (default), 'offer_price_jpy', 'amendment_count', or 'post_ownership_pct'."),
+    ] = "filed_date",
+    order: Annotated[
+        Literal["desc", "asc"],
+        Field(description="Sort order: 'desc' (default) or 'asc'."),
+    ] = "desc",
+    limit: Annotated[
+        int,
+        Field(ge=1, le=100, description="Maximum TOB deals to return (1–100, default 20)."),
+    ] = 20,
+) -> str:
+    """Screen 5 years (620+ deals) of Japanese Tender Offers (TOB) consolidated across EDINET 240 (Filing), 250 (Amendments), 270 (Outcome), and 290 (Target Opinion).
+
+    Filter MBOs, parent-subsidiary buyouts, failed/contested TOBs (`result_status='failed'`), or extended deals (`min_amendments=1`).
+    Returns JSON with `total_count`, `has_more`, and `results` (`target_ticker`, `target_name`, `acquirer_name`, `deal_type`, `offer_price_jpy`, `amendment_count`, `target_opinion`, `result_status`, `post_ownership_pct`, `edinet_url`).
+    """
+    data = await _call_api(
+        "/api/v1/tender-offers",
+        {
+            "year": year,
+            "since_date": since_date,
+            "industry": industry,
+            "deal_type": deal_type,
+            "result_status": result_status,
+            "target_opinion": target_opinion,
+            "exclude_self_tob": exclude_self_tob,
+            "min_amendments": min_amendments,
+            "q": q,
+            "sort_by": sort_by,
+            "order": order,
+            "limit": min(max(limit, 1), 100),
+        },
+    )
+    return json.dumps(data, ensure_ascii=False)
+
+
+@_tool()
+async def get_company_tender_offers(
+    ticker: Annotated[
+        str,
+        Field(description="4-character TSE stock ticker (e.g. '4714' for Riso Kyoiku Group, '3003' for Hulic)."),
+    ],
+) -> str:
+    """Retrieve all Japanese Tender Offers (TOB) where a company was either the target (`as_target`) or the acquirer (`as_acquirer`).
+
+    Returns JSON with `as_target` and `as_acquirer` deal arrays including offer prices, periods, board opinions, outcomes, post-TOB ownership %, and `edinet_url`.
+    """
+    data = await _call_api(f"/api/v1/tender-offers/{ticker.strip()}")
+    return json.dumps(data, ensure_ascii=False)
+
+
+@_tool()
+async def search_share_buybacks(
+    active_only: Annotated[
+        bool,
+        Field(description="If true, return only currently ongoing share buyback programs (period_end >= today & progress < 99.5%), deduplicated to latest report per program."),
+    ] = False,
+    industry: Annotated[
+        Optional[str],
+        Field(description="Optional TSE 33-sector industry filter in English or Japanese (e.g. 'Electric Appliances')."),
+    ] = None,
+    month: Annotated[
+        Optional[str],
+        Field(description="Optional report month filter in YYYY-MM format (e.g. '2026-10')."),
+    ] = None,
+    method: Annotated[
+        Optional[Literal["market", "tostnet3", "tob", "off_market"]],
+        Field(description="Acquisition method: 'market' (open market), 'tostnet3', 'tob' (self-TOB), or 'off_market'."),
+    ] = None,
+    min_remaining_bn: Annotated[
+        Optional[float],
+        Field(ge=0, description="Minimum remaining authorized buyback capacity in Billion JPY (e.g. 10.0 for >=¥10B)."),
+    ] = None,
+    sort_by: Annotated[
+        Literal["remaining_amount", "monthly_amount", "auth_amount", "progress_pct", "treasury_ratio", "report_month"],
+        Field(description="Sort field: 'remaining_amount' (default), 'monthly_amount', 'auth_amount', 'progress_pct', 'treasury_ratio', or 'report_month'."),
+    ] = "remaining_amount",
+    order: Annotated[
+        Literal["desc", "asc"],
+        Field(description="Sort order: 'desc' (default) or 'asc'."),
+    ] = "desc",
+    limit: Annotated[
+        int,
+        Field(ge=1, le=100, description="Maximum buyback records to return (1–100, default 20)."),
+    ] = 20,
+) -> str:
+    """Screen monthly Share Buyback Status Reports (自己株券買付状況報告書 / EDINET doc_type=220) across 1,220+ TSE listed companies (¥22.8T+ executed).
+
+    Use `active_only=True` to find currently ongoing buyback programs ranked by remaining capacity (`remaining_amount_bn`) and execution progress %.
+    Returns JSON with `total_count`, `has_more`, and `results` (`ticker`, `company_name`, `auth_amount_jpy`, `monthly_amount_jpy`, `cumulative_amount_jpy`, `remaining_amount_bn`, `progress_amount_pct`, `treasury_ratio_pct`, `edinet_url`).
+    """
+    data = await _call_api(
+        "/api/v1/buybacks",
+        {
+            "active_only": active_only,
+            "industry": industry,
+            "month": month,
+            "method": method,
+            "min_remaining_bn": min_remaining_bn,
+            "sort_by": sort_by,
+            "order": order,
+            "limit": min(max(limit, 1), 100),
+        },
+    )
+    return json.dumps(data, ensure_ascii=False)
+
+
+@_tool()
+async def get_company_share_buybacks(
+    ticker: Annotated[
+        str,
+        Field(description="4-character TSE stock ticker (e.g. '7203' for Toyota, '6758' for Sony)."),
+    ],
+    limit: Annotated[
+        int,
+        Field(ge=1, le=100, description="Maximum monthly reports to return (1–100, default 24, newest first)."),
+    ] = 24,
+) -> str:
+    """Retrieve a company's monthly Share Buyback execution history (EDINET doc_type=220), active buyback programs with remaining capacity, full-history executed total, and treasury share ratio."""
+    data = await _call_api(
+        f"/api/v1/buybacks/{ticker.strip()}",
+        {"limit": min(max(limit, 1), 100)},
+    )
+    return json.dumps(data, ensure_ascii=False)
+
+
 def main() -> None:
     mcp.run()
 

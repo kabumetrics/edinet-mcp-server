@@ -10,13 +10,14 @@ Query 10-year standardized financials, 10-year business segments, Top-10 major s
 
 ---
 
-## Features (20 Tools)
+## Features (24 Tools)
 
 | Category | Tools | What You Can Ask Your AI |
 | :--- | :--- | :--- |
 | **Companies & Sectors** | `list_industries`, `search_companies`, `get_company_profile` | Look up any TSE ticker (`7203`, `6758`, `285A`), English/Japanese company name, or TSE 33-sector industry. |
 | **10-Year Financials** | `get_financials`, `screen_financials` | Retrieve standardized Revenue, Operating Income, Net Income, ROE, ROA, Cash Flows, Capex, R&D, EPS, DPS, DOE, or screen by ROE/revenue/industry. |
-| **Business Segments (10Y)** | `get_company_segments`, `search_segments` | Analyze 10-year reportable business segment revenue, profit, margin, YoY growth, and revenue share (%) across 92,000+ rows, or screen high-margin themes (e.g. semiconductors, AI, finance). |
+| **Business Segments (10Y)** | `get_company_segments`, `search_segments` | Analyze 10-year reportable business, geographic & product segments (387,000+ rows) plus ≥10% major customer supply-chain disclosures. |
+| **Tender Offers (TOB) & Buybacks** | `search_tender_offers`, `get_company_tender_offers`, `search_share_buybacks`, `get_company_share_buybacks` | Screen 5-year Japanese TOBs (MBOs, buyouts, failed deals, amendment counts) and monthly actual share buybacks (`active_only=true`, remaining capacity, ¥22.8T+ executed). |
 | **Major Shareholders (Top 10)** | `get_major_shareholders`, `screen_shareholders` | Reverse-lookup all Japanese stocks where Berkshire Hathaway (National Indemnity), Hikari Tsushin, or Nippon Life appear in the Top 10 shareholders. |
 | **5% Rule / Activists** | `get_large_shareholdings`, `get_recent_large_shareholdings` | Track activist & institutional 5% Rule filings and stake changes (3D Investment, Oasis, BlackRock, Effissimo, etc.). |
 | **Cross-Shareholdings (8Y)** | `get_cross_shareholdings`, `search_cross_shareholdings` | Reverse-lookup strategic cross-shareholdings (特定投資株式), net-asset ratios (ISS 20% rule), mutual holdings, and YoY sell-downs across 363,000+ positions. |

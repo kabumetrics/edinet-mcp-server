@@ -6,11 +6,12 @@
 
 ---
 
-## 搭載ツール一覧（全20ツール）
+## 搭載ツール一覧（全24ツール）
 
 - **企業・業種**：`list_industries` / `search_companies` / `get_company_profile`
 - **10年財務・スクリーニング**：`get_financials` / `screen_financials`（売上・営業利益・純利益・ROE・自己資本比率・CF・R&D・DOE 等）
-- **セグメント別業績（10年・9.2万行）**：`get_company_segments` / `search_segments`（事業別の売上・利益・利益率・構成比・前期比、高収益テーマ事業の横断スクリーニング）
+- **セグメント別業績・主要顧客（10年・38.7万行）**：`get_company_segments` / `search_segments`（事業・地域・製品セグメントと売上10%超の主要顧客サプライチェーン）
+- **TOB（公開買付・5年）＆ 自社株買い月次実績**：`search_tender_offers` / `get_company_tender_offers` / `search_share_buybacks` / `get_company_share_buybacks`（MBO・完全子会社化・不成立案件・進行中の自社株買い残り枠22.8兆円超）
 - **大株主（上位10名）＆逆引き**：`get_major_shareholders` / `screen_shareholders`（光通信・バークシャー系・日本生命などの保有銘柄を逆引き）
 - **5%ルール（大量保有報告書・変更報告書）**：`get_large_shareholdings` / `get_recent_large_shareholdings`
 - **政策保有株式（特定投資株式・8年分）**：`get_cross_shareholdings` / `search_cross_shareholdings`（対純資産比率・持ち合い有無・前年比売却・銘柄逆引き）
