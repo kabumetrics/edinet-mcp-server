@@ -1063,6 +1063,63 @@ async def get_company_share_buybacks(
     return json.dumps(data, ensure_ascii=False)
 
 
+@_tool()
+async def search_yuho_amendments(
+    ticker: Annotated[
+        Optional[str],
+        Field(description="Optional 4-character TSE stock ticker (e.g. '4385' for Mercari, '4088' for Air Water, '4568' for Daiichi Sankyo)."),
+    ] = None,
+    category: Annotated[
+        Optional[Literal["financials", "human_capital", "governance", "audit_fee", "shares", "risk", "other"]],
+        Field(description="Optional amendment category filter: 'financials' (accounting restatements), 'human_capital', 'governance', 'audit_fee', 'shares', 'risk', or 'other'."),
+    ] = None,
+    q: Annotated[
+        Optional[str],
+        Field(description="Optional keyword search across official amendment reason, amended items, and diff text (e.g. '特別調査委員会', '不適切', '賃金')."),
+    ] = None,
+    since: Annotated[
+        Optional[str],
+        Field(description="Filter amendments submitted on or after YYYY-MM-DD (e.g. '2026-01-01')."),
+    ] = None,
+    until: Annotated[
+        Optional[str],
+        Field(description="Filter amendments submitted on or before YYYY-MM-DD."),
+    ] = None,
+    listed_only: Annotated[
+        bool,
+        Field(description="If true (default), filter to currently listed TSE companies."),
+    ] = True,
+    include_diff: Annotated[
+        bool,
+        Field(description="If true, include full amendment diff text and extracted revised XBRL metrics (larger payload). Default false."),
+    ] = False,
+    limit: Annotated[
+        int,
+        Field(ge=1, le=100, description="Maximum amendment records to return (1–100, default 20)."),
+    ] = 20,
+) -> str:
+    """Search 10 years (6,337+ filings) of Japanese Annual Securities Report Amendments (訂正有価証券報告書 / EDINET doc_type=130).
+
+    Track accounting restatements, special investigation committee disclosures, human capital metric corrections (gender wage gap, male childcare leave), and governance / audit-fee amendments.
+    Note: Core financial & ESG numeric restatements are also automatically patched into `get_financials` and `get_esg_metrics`.
+    Returns JSON with `total_matched`, `returned`, and `items` (`doc_id`, `edinet_url`, `ticker`, `company_name`, `submitted_at`, `target_period_end`, `revision_no`, `categories`, `amendment_reason`, `amended_items`).
+    """
+    data = await _call_api(
+        "/api/v1/amendments",
+        {
+            "ticker": ticker,
+            "category": category,
+            "q": q,
+            "since": since,
+            "until": until,
+            "listed_only": listed_only,
+            "include_diff": include_diff,
+            "limit": min(max(limit, 1), 100),
+        },
+    )
+    return json.dumps(data, ensure_ascii=False)
+
+
 def main() -> None:
     mcp.run()
 
