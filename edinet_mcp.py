@@ -181,6 +181,14 @@ async def screen_financials(
         Optional[int],
         Field(description="Minimum consolidated employee headcount (e.g. 500)."),
     ] = None,
+    min_cash_ratio: Annotated[
+        Optional[float],
+        Field(description="Minimum Cash-to-Total-Assets ratio in % (e.g. 50.0 for >=50% cash/assets)."),
+    ] = None,
+    min_net_cash_m: Annotated[
+        Optional[float],
+        Field(description="Minimum Net Cash (Cash minus Interest-Bearing Debt) in Million JPY (e.g. 10000 for ¥10B)."),
+    ] = None,
     accounting_standard: Annotated[
         Optional[Literal["J-GAAP", "IFRS", "US-GAAP"]],
         Field(description="Filter by accounting standard: 'J-GAAP', 'IFRS', or 'US-GAAP'."),
@@ -190,8 +198,8 @@ async def screen_financials(
         Field(description="EDINET filing type: '120' (Annual Securities Report, default), '160' (Semi-Annual), or '140' (Quarterly)."),
     ] = None,
     sort_by: Annotated[
-        Literal["roe", "revenue", "operating_income", "net_income", "equity_ratio", "total_assets", "dps", "eps"],
-        Field(description="Metric to rank results by (default 'roe')."),
+        Literal["roe", "revenue", "operating_income", "net_income", "free_cash_flow", "avg_annual_salary", "equity_ratio", "cash_ratio", "net_cash"],
+        Field(description="Metric to rank results by (default 'roe'; supports 'cash_ratio' and 'net_cash')."),
     ] = "roe",
     order: Annotated[
         Literal["desc", "asc"],
@@ -222,6 +230,8 @@ async def screen_financials(
             "min_net_income": min_net_income,
             "min_salary": min_salary,
             "min_employees": min_employees,
+            "min_cash_ratio": min_cash_ratio,
+            "min_net_cash_m": min_net_cash_m,
             "accounting_standard": accounting_standard,
             "doc_type": doc_type,
             "sort_by": sort_by,
@@ -283,8 +293,12 @@ async def get_company_segments(
 async def search_segments(
     q: Annotated[
         Optional[str],
-        Field(description="Keyword to match inside reportable segment names in Japanese or English (e.g. '半導体', 'AI', '金融', 'エネルギー', 'クラウド')."),
+        Field(description="Keyword to match inside reportable segment or >=10% major customer names in Japanese or English (auto bilingual expansion: e.g. '半導体', 'Semiconductor', 'データセンター', 'AI', 'Apple', 'Toyota')."),
     ] = None,
+    segment_type: Annotated[
+        Literal["business", "geographic", "product", "customer", "all"],
+        Field(description="Segment dimension: 'business' (default), 'geographic', 'product', 'customer' (>=10% major customer reverse lookup), or 'all'."),
+    ] = "business",
     industry: Annotated[
         Optional[str],
         Field(description="Optional TSE 33-sector industry filter in English or Japanese."),
@@ -299,39 +313,55 @@ async def search_segments(
     ] = None,
     min_margin_pct: Annotated[
         Optional[float],
-        Field(description="Minimum segment operating/profit margin in % (e.g. 15.0 for >=15%)."),
+        Field(description="Minimum segment operating/profit margin in % (e.g. 20.0 for >=20%)."),
+    ] = None,
+    min_revenue_yoy_pct: Annotated[
+        Optional[float],
+        Field(description="Minimum segment revenue YoY growth % (e.g. 15.0 for >=+15% YoY)."),
+    ] = None,
+    min_profit_yoy_pct: Annotated[
+        Optional[float],
+        Field(description="Minimum segment profit YoY growth % (e.g. 20.0 for >=+20% YoY)."),
     ] = None,
     latest_only: Annotated[
         bool,
         Field(description="If true (default), search only each company's latest annual report segments."),
+    ] = True,
+    is_listed_only: Annotated[
+        bool,
+        Field(description="If true (default), exclude delisted/TOB-completed companies. Set false for historical backtests."),
     ] = True,
     exclude_other: Annotated[
         bool,
         Field(description="If true (default), exclude catch-all 'その他' (Other) segments."),
     ] = True,
     sort_by: Annotated[
-        Literal["revenue_m", "profit_m", "profit_margin_pct"],
-        Field(description="Metric to sort results by: 'revenue_m' (default), 'profit_m', or 'profit_margin_pct'."),
+        Literal["revenue_m", "profit_m", "profit_margin_pct", "revenue_share_pct"],
+        Field(description="Metric to sort results by: 'revenue_m' (default), 'profit_m', 'profit_margin_pct', or 'revenue_share_pct' (for customer)."),
     ] = "revenue_m",
     limit: Annotated[
         int,
         Field(ge=1, le=200, description="Maximum number of segment rows to return (1–200, default 30)."),
     ] = 30,
 ) -> str:
-    """Screen and rank reportable business segments across 4,000+ Japanese listed companies (92,000+ historical segment rows, 2017–2026).
+    """Screen and rank 387,000+ reportable business/geographic/product segments and >=10% major customers across 4,000+ Japanese listed companies (2017–2026).
 
-    Ideal for finding hidden high-margin businesses (conglomerate discount plays) or pure-play exposure to themes like semiconductors, AI, data centers, or finance.
+    Supports bilingual EN<->JP expansion and YoY growth screening (`min_margin_pct=20`, `min_revenue_yoy_pct=15`, `min_profit_yoy_pct=20`).
     Returns JSON with `total` count and `results` array (`ticker`, `company_name`, `segment_name`, `revenue_m`, `profit_m`, `profit_margin_pct`, `revenue_yoy_pct`).
     """
     data = await _call_api(
         "/api/v1/segments",
         {
             "q": q,
+            "segment_type": segment_type,
             "industry": industry,
             "min_revenue_m": min_revenue_m,
             "min_profit_m": min_profit_m,
             "min_margin_pct": min_margin_pct,
+            "min_revenue_yoy_pct": min_revenue_yoy_pct,
+            "min_profit_yoy_pct": min_profit_yoy_pct,
             "latest_only": latest_only,
+            "is_listed_only": is_listed_only,
             "exclude_other": exclude_other,
             "sort_by": sort_by,
             "limit": min(max(limit, 1), 200),
@@ -530,19 +560,49 @@ async def get_recent_large_shareholdings(
         Optional[bool],
         Field(description="If true, return only activist filings declaring 'important proposal acts' (重要提案行為)."),
     ] = None,
+    new_only: Annotated[
+        bool,
+        Field(description="If true, return only initial >5% filings (exclude subsequent change reports)."),
+    ] = False,
+    is_listed_only: Annotated[
+        bool,
+        Field(description="If true (default), exclude delisted/TOB-completed targets. Set false for historical backtests."),
+    ] = True,
+    days: Annotated[
+        Optional[int],
+        Field(ge=1, le=3650, description="Optional lookback window in days (e.g. 7 for past week, 30 for past month)."),
+    ] = None,
+    since_date: Annotated[
+        Optional[str],
+        Field(description="Optional start date filter (YYYY-MM-DD)."),
+    ] = None,
+    until_date: Annotated[
+        Optional[str],
+        Field(description="Optional end date filter (YYYY-MM-DD)."),
+    ] = None,
     limit: Annotated[
         int,
         Field(ge=1, le=100, description="Maximum number of filings to return (1–100, default 20)."),
     ] = 20,
 ) -> str:
-    """Browse and filter 74,000+ Japan 5% Rule Large Shareholding Reports (大量保有報告書) across all TSE stocks.
+    """Browse and filter 75,000+ Japan 5% Rule Large Shareholding Reports (大量保有報告書) across all TSE stocks.
 
-    Use this tool to track the latest activist campaigns (`is_activist=True`) or reverse-lookup every Japanese stock held >=5% by a specific fund (`filer='Oasis'`).
+    Use this tool to track fresh activist entries (`is_activist=True`, `new_only=True`, `days=7`) or reverse-lookup every Japanese stock held >=5% by a specific fund (`filer='Oasis'`).
     Returns JSON with `total` count and `results` (`submitted_at`, `ticker`, `company_name`, `filer_name`, `holding_ratio`, `change_ratio`, `purpose`).
     """
     data = await _call_api(
         "/api/v1/ownership",
-        {"ticker": ticker, "filer": filer, "is_activist": is_activist, "limit": min(max(limit, 1), 100)},
+        {
+            "ticker": ticker,
+            "filer": filer,
+            "is_activist": is_activist,
+            "new_only": new_only,
+            "is_listed_only": is_listed_only,
+            "days": days,
+            "since_date": since_date,
+            "until_date": until_date,
+            "limit": min(max(limit, 1), 100),
+        },
     )
     return json.dumps(data, ensure_ascii=False)
 
@@ -634,20 +694,40 @@ async def search_reports(
     ] = None,
     year: Annotated[
         Optional[int],
-        Field(ge=2016, le=2030, description="Optional submission calendar year (e.g. 2026). Overrides latest_only if set."),
+        Field(ge=2016, le=2030, description="Optional submission calendar year (e.g. 2026, 2020). Overrides latest_only if set."),
+    ] = None,
+    since_date: Annotated[
+        Optional[str],
+        Field(description="Optional start date filter (YYYY-MM-DD). Overrides latest_only if set."),
+    ] = None,
+    until_date: Annotated[
+        Optional[str],
+        Field(description="Optional end date filter (YYYY-MM-DD). Overrides latest_only if set."),
     ] = None,
     latest_only: Annotated[
         bool,
-        Field(description="If true (default), search each company's latest annual report via sub-second FTS5 index."),
+        Field(description="If true (default), search each company's latest annual report. Set false to search all 10 years (286,000+ filings, 1.2B chars) via sub-second FTS5."),
+    ] = True,
+    exact: Annotated[
+        bool,
+        Field(description="If true, match only the exact query term without bilingual synonym expansion (default false; exact matches always rank first)."),
+    ] = False,
+    dedup_company: Annotated[
+        bool,
+        Field(description="If true (default), return at most 1 top matching section per company so results show distinct companies."),
+    ] = True,
+    is_listed_only: Annotated[
+        bool,
+        Field(description="If true (default), exclude delisted/TOB-completed companies. Set false for historical backtests."),
     ] = True,
     limit: Annotated[
         int,
         Field(ge=1, le=50, description="Maximum matching excerpts to return (1–50, default 10)."),
     ] = 10,
 ) -> str:
-    """Full-text bilingual keyword search across 38,000+ Japanese Annual Securities Reports (backed by FTS5 trigram + Japanese/English bigram indexes).
+    """Sub-second full-text bilingual search across ALL 10 YEARS of Japanese Annual Securities Reports (286,000+ filings, ~1.2 billion characters via NFKC-normalized FTS5).
 
-    Supports automatic English-to-Japanese expansion (e.g. 'supply chain' also matches 'サプライチェーン').
+    Supports any proper noun, product name, or theme (e.g. 'ラピダス', 'NVIDIA', '累進配当', 'supply chain') with exact-match priority ranking and company deduplication.
     Returns JSON with matched companies, filing dates, EDINET `doc_id`s, and highlighted text excerpts.
     """
     data = await _call_api(
@@ -657,7 +737,12 @@ async def search_reports(
             "section": section,
             "industry": industry,
             "year": year,
+            "since_date": since_date,
+            "until_date": until_date,
             "latest_only": latest_only,
+            "exact": exact,
+            "dedup_company": dedup_company,
+            "is_listed_only": is_listed_only,
             "limit": min(max(limit, 1), 50),
         },
     )
@@ -698,6 +783,18 @@ async def search_cross_shareholdings(
         Optional[float],
         Field(description="Minimum B/S carrying value in Million JPY (e.g. 10000 for >=¥10B)."),
     ] = None,
+    since_date: Annotated[
+        Optional[str],
+        Field(description="Optional start date filter (YYYY-MM-DD) for multi-year historical search."),
+    ] = None,
+    until_date: Annotated[
+        Optional[str],
+        Field(description="Optional end date filter (YYYY-MM-DD) for multi-year historical search."),
+    ] = None,
+    latest_only: Annotated[
+        bool,
+        Field(description="If true (default), return latest filing per company (ignored when since_date/until_date is set)."),
+    ] = True,
     sort_by: Annotated[
         Literal["book_value", "shares_change", "submitted_at"],
         Field(description="Sort field: 'book_value' (default), 'shares_change', or 'submitted_at'."),
@@ -727,6 +824,9 @@ async def search_cross_shareholdings(
             "mutual_only": mutual_only,
             "reduced_only": reduced_only,
             "min_book_value_m": min_book_value_m,
+            "since_date": since_date,
+            "until_date": until_date,
+            "latest_only": latest_only,
             "sort_by": sort_by,
             "order": order,
             "limit": min(max(limit, 1), 100),
@@ -857,6 +957,10 @@ async def search_agm_votes(
         bool,
         Field(description="If true, return only shareholder-submitted proposals (株主提案)."),
     ] = False,
+    is_listed_only: Annotated[
+        bool,
+        Field(description="If true (default), exclude delisted/TOB-completed companies. Set false for historical backtests."),
+    ] = True,
     since_date: Annotated[
         Optional[str],
         Field(description="Filter AGM filings submitted on or after YYYY-MM-DD (e.g. '2025-01-01')."),
@@ -888,6 +992,7 @@ async def search_agm_votes(
             "min_approval_ratio": min_approval_ratio,
             "result": result,
             "shareholder_proposals_only": shareholder_proposals_only,
+            "is_listed_only": is_listed_only,
             "since_date": since_date,
             "sort_by": sort_by,
             "order": order,
