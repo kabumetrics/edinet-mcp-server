@@ -13,7 +13,7 @@ startCommand:
   commandFunction: |-
     (config) => ({
       command: 'uv',
-      args: ['run', '--with', 'mcp', '--with', 'httpx', 'edinet_mcp.py'],
+      args: ['run', '--with', 'mcp>=1.30.0,<2.0.0', '--with', 'httpx>=0.27.0', 'edinet_mcp.py'],
       env: {
         EDINET_RAPIDAPI_KEY: config.edinetRapidApiKey
       }

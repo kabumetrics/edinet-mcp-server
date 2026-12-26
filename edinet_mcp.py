@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KabuMetrics Japan EDINET MCP Server (v1.2.0 — 20 Tools, RapidAPI Client)
+KabuMetrics Japan EDINET MCP Server (v1.5.1 — 25 Tools, RapidAPI Client)
 
 Official Model Context Protocol (MCP) server for Claude Desktop, Cursor, Windsurf,
 VS Code, and other MCP-compatible AI assistants covering 4,000+ Tokyo Stock Exchange
