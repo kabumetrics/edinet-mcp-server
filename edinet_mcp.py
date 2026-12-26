@@ -34,8 +34,7 @@ try:
 except Exception:
     READ_ONLY = None
 
-DEFAULT_HOST = "kabumetrics-japan-stock-financials-filings.p.rapidapi.com"
-API_HOST = os.environ.get("EDINET_RAPIDAPI_HOST", DEFAULT_HOST).strip()
+API_HOST = "kabumetrics-japan-stock-financials-filings.p.rapidapi.com"
 BASE_URL = f"https://{API_HOST}"
 
 mcp = FastMCP("kabumetrics-edinet")
@@ -60,7 +59,7 @@ def _get_api_key() -> str:
     return key
 
 
-async def _call_api(path: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+async def _call_api(path: str, params: Optional[Dict[str, Any]] = None) -> Any:
     headers = {
         "X-RapidAPI-Key": _get_api_key(),
         "X-RapidAPI-Host": API_HOST,
@@ -75,7 +74,21 @@ async def _call_api(path: str, params: Optional[Dict[str, Any]] = None) -> Dict[
                 "status_code": resp.status_code,
                 "detail": resp.text[:1000],
             }
-        return resp.json()
+        try:
+            data = resp.json()
+        except ValueError as exc:
+            return {
+                "error": True,
+                "status_code": resp.status_code,
+                "detail": f"Invalid JSON response from API: {exc}",
+            }
+        if not isinstance(data, (dict, list)):
+            return {
+                "error": True,
+                "status_code": resp.status_code,
+                "detail": f"Unexpected API response type: {type(data).__name__}",
+            }
+        return data
 
 
 def _truncate_text_fields(data: Dict[str, Any], max_chars: int) -> Dict[str, Any]:
